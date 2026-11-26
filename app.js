@@ -393,8 +393,11 @@ async function loadRates(quiet) {
     if (lr.ok) {
       const latest = await lr.json();
       if (latest?.rates?.USD > 0) {
+        // «Текущие курсы обновились» - только если ЦБ выпустил новый бюллетень (дата отличается
+        // от сохранённой в телефоне), в том числе при возврате в приложение. При самом первом
+        // запуске сохранённых курсов нет - там уже показано приветствие.
         const changed = state.latest?.date !== latest.date;
-        if (changed && state.latest && !quiet) showToast(t('update_text'));
+        if (changed && state.latest) showToast(t('update_text'));
         state.latest = latest;
         store.set('latest', JSON.stringify(latest));
         ok = true;

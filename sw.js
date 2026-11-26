@@ -2,7 +2,7 @@
 // Офлайн-работа: файлы приложения хранятся в телефоне и открываются сразу (свежие подкачиваются в фоне).
 // Курсы (data/) - сначала из сети, без сети - последние сохранённые.
 // publish-github.bat при каждой выкладке меняет VERSION - телефон заберёт новые файлы приложения.
-const VERSION = 'azericurrency-20261126211550';
+const VERSION = 'azericurrency-20261126213934';
 const FILES = ['./', 'index.html', 'app.js', 'app.css', 'strings.js', 'icons.js',
   'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'flags/AED.webp', 'flags/ARS.webp', 'flags/AUD.webp', 'flags/AZN.webp', 'flags/BGN.webp', 'flags/BRL.webp', 
