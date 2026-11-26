@@ -1,0 +1,59 @@
+# Курсы валют ЦБ Азербайджана для iPhone-версии Azeri Currency Converter.
+# Каждые 3 часа (и после каждой выкладки) скачивает курсы с cbar.az (tools/FetchRates.java),
+# сохраняет их в data/ этого репозитория и публикует сайт на GitHub Pages.
+# Файл копируется сюда скриптом publish-github.bat из AzeriCurrencyConverter\iPhone\actions.
+name: Обновление курсов и публикация
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Скачать курсы с cbar.az
+        run: java tools/FetchRates.java data
+
+      - name: Сохранить курсы в репозиторий
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Курсы не изменились"
+          else
+            git commit -m "Курсы ЦБ: $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
