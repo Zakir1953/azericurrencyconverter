@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -55,5 +55,25 @@ jobs:
         with:
           path: .
 
+      # Публикация с автоповтором: GitHub иногда временно «не находит» загруженный артефакт.
+      # Попытка 1, при сбое пауза 1 мин и попытка 2, при сбое пауза 2 мин и попытка 3.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Пауза перед повтором публикации
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Пауза перед последней попыткой
+        if: steps.deployment2.outcome == 'failure'
+        run: sleep 120
+
+      - id: deployment3
+        if: steps.deployment2.outcome == 'failure'
         uses: actions/deploy-pages@v4
